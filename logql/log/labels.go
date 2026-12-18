@@ -50,7 +50,13 @@ func labelsString(ls labels.Labels) string {
 			b.WriteByte(',')
 			b.WriteByte(' ')
 		}
-		b.WriteString(l.Name)
+		// Quoted as prometheus does, or ParseMetric rejects a name such as
+		// telemetry.distro.name when a consumer parses the string back.
+		if model.LegacyValidation.IsValidLabelName(l.Name) {
+			b.WriteString(l.Name)
+		} else {
+			_, _ = b.Write(strconv.AppendQuote(b.AvailableBuffer(), l.Name))
+		}
 		b.WriteByte('=')
 		bytesBufferQuoteTo(&b, l.Value)
 		i++

@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/prometheus/prometheus/model/labels"
+	"github.com/prometheus/prometheus/promql/parser"
 	"github.com/stretchr/testify/require"
 )
 
@@ -44,6 +45,26 @@ func TestLabelsBuilder_LabelsError(t *testing.T) {
 	)
 	// make sure the original labels is unchanged.
 	require.Equal(t, labels.FromStrings("already", "in"), lbs)
+}
+
+// A query response carries LabelsResult.String(), and consumers parse it back
+// with prometheus' ParseMetric, which takes a name that is not a legacy
+// identifier, such as an OpenTelemetry attribute name, only when quoted.
+func TestLabelsResult_StringQuotesNamesLikePrometheus(t *testing.T) {
+	lbs := labels.FromStrings(
+		"0digit_first", "a",
+		"service_id", "b",
+		"telemetry.distro.name", "supervision-agent",
+		"with-dash", "c",
+		"with\"quote", "d",
+		"été", "e",
+	)
+	got := NewLabelsResult(lbs, 0).String()
+	require.Equal(t, lbs.String(), got)
+
+	parsed, err := parser.NewParser(parser.Options{}).ParseMetric(got)
+	require.NoError(t, err)
+	require.Equal(t, lbs, parsed)
 }
 
 func TestLabelsBuilder_LabelsResult(t *testing.T) {
