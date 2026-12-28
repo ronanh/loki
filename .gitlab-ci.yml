@@ -1,9 +1,9 @@
 include:
-  - component: $CI_SERVER_FQDN/components/go/lint@0.7.2
-  - component: $CI_SERVER_FQDN/components/go/test@0.7.2
+  - component: $CI_SERVER_FQDN/devops/components/go/lint@0.7.2
+  - component: $CI_SERVER_FQDN/devops/components/go/test@0.7.2
     inputs:
       go_image: ${GO_IMAGE}
-  - component: $CI_SERVER_FQDN/components/go/build@0.7.2
+  - component: $CI_SERVER_FQDN/devops/components/go/build@0.7.2
     inputs:
       go_image: ${GO_IMAGE}
       binary_directory: ""
