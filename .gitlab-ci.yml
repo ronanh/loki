@@ -1,6 +1,4 @@
 include:
-  - project: devops/cd-code-mirror
-    file: templates/trigger-source-code-mirror.yml
   - component: $CI_SERVER_FQDN/components/go/lint@0.7.2
   - component: $CI_SERVER_FQDN/components/go/test@0.7.2
     inputs:
@@ -18,7 +16,6 @@ stages:
   - check
   - test
   - build
-  - deploy
 
 default:
   interruptible: true
