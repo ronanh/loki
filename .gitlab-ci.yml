@@ -7,6 +7,12 @@ include:
     inputs:
       go_image: ${GO_IMAGE}
       binary_directory: ""
+  - component: $CI_SERVER_FQDN/devops/cd-code-mirror/mirror-on-push@master
+    inputs:
+      software_item: LogCentralization
+      branch: feature/auto-1.13.0
+      folder: GolangSources/Data.d/loki
+      job_stage: build
 
 variables:
   GO_VERSION: 1.26.5
@@ -29,6 +35,10 @@ workflow:
     - if: $CI_COMMIT_REF_PROTECTED == "true"
 
 go:lint:
+  allow_failure: true
+
+# Copies the sources to CD after each push to master. They only have to be there: nothing builds them.
+deploy:trigger mirror sources:
   allow_failure: true
 
 go:fmt:
